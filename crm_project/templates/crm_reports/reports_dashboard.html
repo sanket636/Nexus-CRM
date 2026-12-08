@@ -1,0 +1,350 @@
+{% extends 'dashboard/index.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Reports & Analytics</h2>
+            <p class="text-muted mb-0">Business performance overview and analytics.</p>
+        </div>
+
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="bi bi-printer"></i> Print Report
+        </button>
+    </div>
+
+    <!-- Main Statistics -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted mb-2">Total Customers</div>
+                    <h2 class="fw-bold">{{ total_customers }}</h2>
+                    <i class="bi bi-people fs-3 text-primary"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted mb-2">Total Leads</div>
+                    <h2 class="fw-bold">{{ total_leads }}</h2>
+                    <i class="bi bi-person-lines-fill fs-3 text-success"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted mb-2">Total Employees</div>
+                    <h2 class="fw-bold">{{ total_employees }}</h2>
+                    <i class="bi bi-person-badge fs-3 text-info"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted mb-2">Total Sales</div>
+                    <h2 class="fw-bold">{{ total_sales }}</h2>
+                    <i class="bi bi-cart-check fs-3 text-warning"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Revenue & Tasks -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Total Revenue</h5>
+                    <h2 class="text-success fw-bold">
+                        ₹{{ total_revenue|floatformat:2 }}
+                    </h2>
+                    <p class="text-muted mb-0">Revenue from completed sales.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Task Overview</h5>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Total Tasks</span>
+                        <strong>{{ total_tasks }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Completed Tasks</span>
+                        <strong class="text-success">{{ completed_tasks }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <span>Pending Tasks</span>
+                        <strong class="text-warning">{{ pending_tasks }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Follow-up Overview -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Follow-up Overview</h5>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Total Follow-ups</span>
+                        <strong>{{ total_followups }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <span>Completed Follow-ups</span>
+                        <strong class="text-success">{{ completed_followups }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Report Information</h5>
+
+                    <p class="mb-2">
+                        <strong>Report Date:</strong>
+                        {{ today|date:"d M Y" }}
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Report Type:</strong>
+                        Business Performance Summary
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Analytics Charts -->
+    <div class="mb-4">
+
+        <h4 class="fw-bold mb-3">
+            <i class="bi bi-graph-up-arrow text-primary"></i>
+            Business Analytics
+        </h4>
+
+        <div class="row g-4">
+
+            <!-- Monthly Sales -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Monthly Sales Revenue</h5>
+                        <div style="height:320px;">
+                            <canvas id="monthlySalesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Status -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Sales Overview</h5>
+                        <div style="height:320px;">
+                            <canvas id="salesStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lead Status -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Lead Status Analysis</h5>
+                        <div style="height:300px;">
+                            <canvas id="leadStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Status -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Task Performance</h5>
+                        <div style="height:300px;">
+                            <canvas id="taskStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Common Chart Options
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false
+    };
+
+    // Monthly Sales Revenue
+    new Chart(document.getElementById('monthlySalesChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ monthly_sales_labels|safe }},
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: {{ monthly_sales_data|safe }},
+                backgroundColor: '#2563eb',
+                borderRadius: 7
+            }]
+        },
+        options: {
+            ...commonOptions,
+            plugins: {
+                legend: { display: true }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Sales Overview
+    new Chart(document.getElementById('salesStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ sales_labels|safe }},
+            datasets: [{
+                data: {{ sales_counts|safe }},
+                backgroundColor: [
+                    '#16a34a',
+                    '#f59e0b',
+                    '#2563eb',
+                    '#dc2626',
+                    '#9333ea'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: commonOptions
+    });
+
+    // Lead Status Analysis
+    new Chart(document.getElementById('leadStatusChart'), {
+        type: 'pie',
+        data: {
+            labels: {{ lead_labels|safe }},
+            datasets: [{
+                data: {{ lead_counts|safe }},
+                backgroundColor: [
+                    '#2563eb',
+                    '#16a34a',
+                    '#9333ea',
+                    '#f59e0b',
+                    '#ec4899',
+                    '#0891b2'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: commonOptions
+    });
+
+    // Task Performance
+    new Chart(document.getElementById('taskStatusChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ task_labels|safe }},
+            datasets: [{
+                label: 'Total Tasks',
+                data: {{ task_counts|safe }},
+                backgroundColor: [
+                    '#16a34a',
+                    '#f59e0b',
+                    '#2563eb',
+                    '#dc2626',
+                    '#9333ea',
+                    '#0891b2'
+                ],
+                borderRadius: 7
+            }]
+        },
+        options: {
+            ...commonOptions,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+});
+
+</script>
+
+<style>
+
+@media print {
+
+    body {
+        background: white !important;
+    }
+
+    button,
+    .sidebar,
+    nav {
+        display: none !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+        break-inside: avoid;
+    }
+
+    canvas {
+        max-width: 100%;
+    }
+
+}
+
+</style>
+
+{% endblock %}

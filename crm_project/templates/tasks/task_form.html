@@ -1,0 +1,162 @@
+{% extends 'dashboard/index.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">
+            {% if task %}Edit Task{% else %}Add New Task{% endif %}
+        </h2>
+        <p class="text-muted">Enter task details below.</p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <!-- Task Title -->
+                    <div class="col-md-6">
+                        <label class="form-label">Task Title *</label>
+                        <input type="text"
+                               name="title"
+                               class="form-control"
+                               value="{{ task.title|default:'' }}"
+                               required>
+                    </div>
+
+                    <!-- Assigned User -->
+                    <div class="col-md-6">
+                        <label class="form-label">Assigned User</label>
+                        <select name="assigned_to" class="form-select">
+                            <option value="">Select User</option>
+                            {% for user in users %}
+                                <option value="{{ user.id }}"
+                                    {% if task.assigned_to_id == user.id %}selected{% endif %}>
+                                    {{ user.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Employee -->
+                    <div class="col-md-6">
+                        <label class="form-label">Employee</label>
+                        <select name="employee" class="form-select">
+                            <option value="">Select Employee</option>
+                            {% for employee in employees %}
+                                <option value="{{ employee.id }}"
+                                    {% if task.employee_id == employee.id %}selected{% endif %}>
+                                    {{ employee.employee_id }} - {{ employee.first_name }} {{ employee.last_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Customer -->
+                    <div class="col-md-6">
+                        <label class="form-label">Customer</label>
+                        <select name="customer" class="form-select">
+                            <option value="">Select Customer</option>
+                            {% for customer in customers %}
+                                <option value="{{ customer.id }}"
+                                    {% if task.customer_id == customer.id %}selected{% endif %}>
+                                    {{ customer.company_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Lead -->
+                    <div class="col-md-6">
+                        <label class="form-label">Lead</label>
+                        <select name="lead" class="form-select">
+                            <option value="">Select Lead</option>
+                            {% for lead in leads %}
+                                <option value="{{ lead.id }}"
+                                    {% if task.lead_id == lead.id %}selected{% endif %}>
+                                    {{ lead.company_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Priority -->
+                    <div class="col-md-3">
+                        <label class="form-label">Priority *</label>
+                        <select name="priority" class="form-select" required>
+                            <option value="LOW" {% if task.priority == 'LOW' %}selected{% endif %}>Low</option>
+                            <option value="MEDIUM" {% if not task or task.priority == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                            <option value="HIGH" {% if task.priority == 'HIGH' %}selected{% endif %}>High</option>
+                            <option value="URGENT" {% if task.priority == 'URGENT' %}selected{% endif %}>Urgent</option>
+                        </select>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-3">
+                        <label class="form-label">Status *</label>
+                        <select name="status" class="form-select" required>
+                            <option value="PENDING" {% if not task or task.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                            <option value="IN_PROGRESS" {% if task.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                            <option value="COMPLETED" {% if task.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                            <option value="CANCELLED" {% if task.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="col-md-6">
+                        <label class="form-label">Start Date *</label>
+                        <input type="date"
+                               name="start_date"
+                               class="form-control"
+                               value="{{ task.start_date|date:'Y-m-d' }}"
+                               required>
+                    </div>
+
+                    <!-- Due Date -->
+                    <div class="col-md-6">
+                        <label class="form-label">Due Date *</label>
+                        <input type="date"
+                               name="due_date"
+                               class="form-control"
+                               value="{{ task.due_date|date:'Y-m-d' }}"
+                               required>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="col-md-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description"
+                                  class="form-control"
+                                  rows="4">{{ task.description|default:'' }}</textarea>
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary px-4">
+                        {% if task %}Update Task{% else %}Create Task{% endif %}
+                    </button>
+
+                    <a href="{% url 'task_list' %}"
+                       class="btn btn-secondary px-4">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

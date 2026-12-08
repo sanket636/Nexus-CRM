@@ -1,0 +1,157 @@
+{% extends 'dashboard/index.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">{{ form_title }}</h2>
+        <p class="text-muted">Enter follow-up details below.</p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Follow-up Title *</label>
+                        <input type="text" name="title"
+                               class="form-control" required
+                               value="{{ followup.title|default:'' }}"
+                               placeholder="Enter follow-up title">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Follow-up Type *</label>
+                        <select name="followup_type" class="form-select" required>
+                            {% for value, label in followup.FOLLOWUP_TYPE_CHOICES %}
+                            <option value="{{ value }}"
+                                {% if followup.followup_type == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% empty %}
+                            <option value="CALL">Phone Call</option>
+                            <option value="EMAIL">Email</option>
+                            <option value="MEETING">Meeting</option>
+                            <option value="WHATSAPP">WhatsApp</option>
+                            <option value="OTHER">Other</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Customer</label>
+                        <select name="customer" class="form-select">
+                            <option value="">Select Customer</option>
+                            {% for customer in customers %}
+                            <option value="{{ customer.id }}"
+                                {% if followup.customer_id == customer.id %}selected{% endif %}>
+                                {{ customer.company_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Related Lead</label>
+                        <select name="lead" class="form-select">
+                            <option value="">Select Lead</option>
+                            {% for lead in leads %}
+                            <option value="{{ lead.id }}"
+                                {% if followup.lead_id == lead.id %}selected{% endif %}>
+                                {{ lead.company_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Assigned To</label>
+                        <select name="assigned_to" class="form-select">
+                            <option value="">Select Employee</option>
+                            {% for employee in employees %}
+                            <option value="{{ employee.id }}"
+                                {% if followup.assigned_to_id == employee.id %}selected{% endif %}>
+                                {{ employee.get_full_name|default:employee.username }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Follow-up Date & Time *</label>
+                        <input type="datetime-local" name="followup_date"
+                               class="form-control" required
+                               value="{{ followup.followup_date|date:'Y-m-d\\TH:i' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="SCHEDULED" {% if followup.status == 'SCHEDULED' %}selected{% endif %}>Scheduled</option>
+                            <option value="PENDING" {% if followup.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                            <option value="COMPLETED" {% if followup.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                            <option value="CANCELLED" {% if followup.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-select">
+                            <option value="LOW" {% if followup.priority == 'LOW' %}selected{% endif %}>Low</option>
+                            <option value="MEDIUM" {% if followup.priority == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                            <option value="HIGH" {% if followup.priority == 'HIGH' %}selected{% endif %}>High</option>
+                            <option value="URGENT" {% if followup.priority == 'URGENT' %}selected{% endif %}>Urgent</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control"
+                                  rows="3">{{ followup.description|default:'' }}</textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Outcome</label>
+                        <textarea name="outcome" class="form-control"
+                                  rows="3">{{ followup.outcome|default:'' }}</textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input type="checkbox" name="reminder"
+                                   class="form-check-input" id="reminder"
+                                   {% if followup.reminder %}checked{% endif %}>
+                            <label class="form-check-label" for="reminder">
+                                Enable Reminder
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex gap-2">
+                    <a href="{% url 'followup_list' %}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        {{ button_text }}
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

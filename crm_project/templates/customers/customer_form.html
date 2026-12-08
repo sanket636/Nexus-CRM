@@ -1,0 +1,165 @@
+{% extends "dashboard/index.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">
+                {% if customer %}Edit Customer{% else %}Add New Customer{% endif %}
+            </h2>
+            <p class="text-muted">Enter customer information below.</p>
+        </div>
+
+        <a href="{% url 'customer_list' %}" class="btn btn-outline-secondary">
+            Back to Customers
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <h5 class="fw-bold mb-3">Basic Information</h5>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text" name="company_name" class="form-control"
+                               value="{{ customer.company_name|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Contact Person *</label>
+                        <input type="text" name="contact_person" class="form-control"
+                               value="{{ customer.contact_person|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Email *</label>
+                        <input type="email" name="email" class="form-control"
+                               value="{{ customer.email|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Phone *</label>
+                        <input type="text" name="phone" class="form-control"
+                               value="{{ customer.phone|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Alternate Phone</label>
+                        <input type="text" name="alternate_phone" class="form-control"
+                               value="{{ customer.alternate_phone|default:'' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Website</label>
+                        <input type="url" name="website" class="form-control"
+                               value="{{ customer.website|default:'' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Industry</label>
+                        <input type="text" name="industry" class="form-control"
+                               value="{{ customer.industry|default:'' }}">
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="fw-bold mb-3">Address Information</h5>
+
+                <div class="row g-3">
+
+                    <div class="col-md-12">
+                        <label class="form-label">Address</label>
+                        <textarea name="address" class="form-control" rows="2">{{ customer.address|default:'' }}</textarea>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">City</label>
+                        <input type="text" name="city" class="form-control"
+                               value="{{ customer.city|default:'' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">State</label>
+                        <input type="text" name="state" class="form-control"
+                               value="{{ customer.state|default:'' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Country</label>
+                        <input type="text" name="country" class="form-control"
+                               value="{{ customer.country|default:'India' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Pincode</label>
+                        <input type="text" name="pincode" class="form-control"
+                               value="{{ customer.pincode|default:'' }}">
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="fw-bold mb-3">CRM Information</h5>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Customer Status</label>
+                        <select name="status" class="form-select">
+                            <option value="PROSPECT" {% if customer.status == 'PROSPECT' %}selected{% endif %}>Prospect</option>
+                            <option value="ACTIVE" {% if customer.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+                            <option value="INACTIVE" {% if customer.status == 'INACTIVE' %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Customer Source</label>
+                        <select name="source" class="form-select">
+                            <option value="OTHER" {% if customer.source == 'OTHER' %}selected{% endif %}>Other</option>
+                            <option value="WEBSITE" {% if customer.source == 'WEBSITE' %}selected{% endif %}>Website</option>
+                            <option value="REFERRAL" {% if customer.source == 'REFERRAL' %}selected{% endif %}>Referral</option>
+                            <option value="SOCIAL_MEDIA" {% if customer.source == 'SOCIAL_MEDIA' %}selected{% endif %}>Social Media</option>
+                            <option value="ADVERTISEMENT" {% if customer.source == 'ADVERTISEMENT' %}selected{% endif %}>Advertisement</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Notes</label>
+                        <textarea name="notes" class="form-control" rows="3">{{ customer.notes|default:'' }}</textarea>
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        {% if customer %}Update Customer{% else %}Save Customer{% endif %}
+                    </button>
+
+                    <a href="{% url 'customer_list' %}" class="btn btn-light border">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

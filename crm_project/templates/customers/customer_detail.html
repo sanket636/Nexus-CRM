@@ -1,0 +1,134 @@
+{% extends "dashboard/index.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Customer Details</h2>
+            <p class="text-muted">Complete customer information.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'customer_update' customer.pk %}" class="btn btn-primary">
+                Edit Customer
+            </a>
+
+            <a href="{% url 'customer_list' %}" class="btn btn-outline-secondary">
+                Back
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold mb-3">{{ customer.company_name }}</h4>
+
+            <span class="badge bg-primary mb-4">
+                {{ customer.get_status_display }}
+            </span>
+
+            <hr>
+
+            <h5 class="fw-bold mb-3">Basic Information</h5>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <strong>Contact Person</strong>
+                    <p>{{ customer.contact_person }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Email</strong>
+                    <p>{{ customer.email }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Phone</strong>
+                    <p>{{ customer.phone }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Alternate Phone</strong>
+                    <p>{{ customer.alternate_phone|default:"-" }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Website</strong>
+                    <p>{{ customer.website|default:"-" }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Industry</strong>
+                    <p>{{ customer.industry|default:"-" }}</p>
+                </div>
+            </div>
+
+            <hr>
+
+            <h5 class="fw-bold mb-3">Address Information</h5>
+
+            <div class="row mb-4">
+                <div class="col-md-12 mb-3">
+                    <strong>Address</strong>
+                    <p>{{ customer.address|default:"-" }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <strong>City</strong>
+                    <p>{{ customer.city|default:"-" }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <strong>State</strong>
+                    <p>{{ customer.state|default:"-" }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <strong>Country</strong>
+                    <p>{{ customer.country }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <strong>Pincode</strong>
+                    <p>{{ customer.pincode|default:"-" }}</p>
+                </div>
+            </div>
+
+            <hr>
+
+            <h5 class="fw-bold mb-3">CRM Information</h5>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <strong>Source</strong>
+                    <p>{{ customer.get_source_display }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Assigned To</strong>
+                    <p>{{ customer.assigned_to|default:"Not Assigned" }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Created At</strong>
+                    <p>{{ customer.created_at|date:"d M Y, h:i A" }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Updated At</strong>
+                    <p>{{ customer.updated_at|date:"d M Y, h:i A" }}</p>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <strong>Notes</strong>
+                    <p>{{ customer.notes|default:"No notes available." }}</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

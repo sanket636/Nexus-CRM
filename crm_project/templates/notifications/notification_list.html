@@ -1,0 +1,231 @@
+{% extends 'dashboard/index.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-bell"></i> Notifications
+            </h2>
+            <p class="text-muted mb-0">
+                Manage your alerts, updates and notifications.
+            </p>
+        </div>
+
+        {% if unread_notifications > 0 %}
+        <form method="POST" action="{% url 'mark_all_as_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check2-all"></i> Mark All as Read
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Notifications</p>
+                            <h3 class="fw-bold mb-0">{{ total_notifications }}</h3>
+                        </div>
+                        <i class="bi bi-bell fs-1 text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Unread Notifications</p>
+                            <h3 class="fw-bold mb-0 text-danger">{{ unread_notifications }}</h3>
+                        </div>
+                        <i class="bi bi-bell-fill fs-1 text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Read Notifications</p>
+                            <h3 class="fw-bold mb-0 text-success">{{ read_notifications }}</h3>
+                        </div>
+                        <i class="bi bi-check-circle fs-1 text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="GET">
+                <div class="row g-3">
+
+                    <div class="col-md-7">
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Search notifications..."
+                            value="{{ search_query }}"
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <select name="status" class="form-select">
+                            <option value="">All Notifications</option>
+                            <option value="unread" {% if status_filter == 'unread' %}selected{% endif %}>
+                                Unread
+                            </option>
+                            <option value="read" {% if status_filter == 'read' %}selected{% endif %}>
+                                Read
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">All Notifications</h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% for notification in notifications %}
+
+            <div class="p-3 border-bottom {% if not notification.is_read %}bg-light{% endif %}">
+
+                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+
+                    <div class="d-flex gap-3">
+
+                        <div>
+                            {% if notification.notification_type == 'SUCCESS' %}
+                                <i class="bi bi-check-circle-fill text-success fs-3"></i>
+                            {% elif notification.notification_type == 'WARNING' %}
+                                <i class="bi bi-exclamation-triangle-fill text-warning fs-3"></i>
+                            {% elif notification.notification_type == 'ERROR' %}
+                                <i class="bi bi-x-circle-fill text-danger fs-3"></i>
+                            {% elif notification.notification_type == 'TASK' %}
+                                <i class="bi bi-list-task text-primary fs-3"></i>
+                            {% elif notification.notification_type == 'LEAD' %}
+                                <i class="bi bi-person-lines-fill text-info fs-3"></i>
+                            {% elif notification.notification_type == 'SALE' %}
+                                <i class="bi bi-currency-rupee text-success fs-3"></i>
+                            {% elif notification.notification_type == 'FOLLOWUP' %}
+                                <i class="bi bi-calendar-check text-primary fs-3"></i>
+                            {% else %}
+                                <i class="bi bi-info-circle-fill text-primary fs-3"></i>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <h6 class="fw-bold mb-1">
+                                {{ notification.title }}
+
+                                {% if not notification.is_read %}
+                                    <span class="badge bg-danger ms-1">New</span>
+                                {% endif %}
+                            </h6>
+
+                            <p class="text-muted mb-2">
+                                {{ notification.message }}
+                            </p>
+
+                            <div class="small text-muted">
+                                <span class="badge bg-secondary">
+                                    {{ notification.get_notification_type_display }}
+                                </span>
+
+                                <span class="ms-2">
+                                    <i class="bi bi-clock"></i>
+                                    {{ notification.created_at|date:"d M Y, h:i A" }}
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+
+                        {% if notification.related_url %}
+                            <a href="{{ notification.related_url }}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        {% endif %}
+
+                        {% if not notification.is_read %}
+                            <form method="POST"
+                                  action="{% url 'mark_as_read' notification.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-check2"></i> Mark Read
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <form method="POST"
+                              action="{% url 'delete_notification' notification.pk %}"
+                              onsubmit="return confirm('Are you sure you want to delete this notification?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="text-center py-5">
+                <i class="bi bi-bell-slash text-muted" style="font-size: 55px;"></i>
+                <h5 class="fw-bold mt-3">No Notifications Found</h5>
+                <p class="text-muted mb-0">
+                    You don't have any notifications right now.
+                </p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

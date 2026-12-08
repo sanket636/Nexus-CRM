@@ -1,0 +1,146 @@
+{% extends 'dashboard/index.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h2>{% if employee %}Edit Employee{% else %}Add Employee{% endif %}</h2>
+        <p class="text-muted">Enter employee information below.</p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <h5 class="mb-3">Personal Information</h5>
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Employee ID *</label>
+                        <input type="text" name="employee_id" class="form-control"
+                               value="{{ employee.employee_id|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">First Name *</label>
+                        <input type="text" name="first_name" class="form-control"
+                               value="{{ employee.first_name|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Last Name *</label>
+                        <input type="text" name="last_name" class="form-control"
+                               value="{{ employee.last_name|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Email *</label>
+                        <input type="email" name="email" class="form-control"
+                               value="{{ employee.email|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Phone *</label>
+                        <input type="text" name="phone" class="form-control"
+                               value="{{ employee.phone|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Alternate Phone</label>
+                        <input type="text" name="alternate_phone" class="form-control"
+                               value="{{ employee.alternate_phone|default:'' }}">
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">Employment Information</h5>
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Department *</label>
+                        <input type="text" name="department" class="form-control"
+                               value="{{ employee.department|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Designation *</label>
+                        <input type="text" name="designation" class="form-control"
+                               value="{{ employee.designation|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Employment Type *</label>
+                        <select name="employment_type" class="form-select" required>
+                            <option value="FULL_TIME" {% if employee.employment_type == 'FULL_TIME' %}selected{% endif %}>Full Time</option>
+                            <option value="PART_TIME" {% if employee.employment_type == 'PART_TIME' %}selected{% endif %}>Part Time</option>
+                            <option value="CONTRACT" {% if employee.employment_type == 'CONTRACT' %}selected{% endif %}>Contract</option>
+                            <option value="INTERN" {% if employee.employment_type == 'INTERN' %}selected{% endif %}>Intern</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Status *</label>
+                        <select name="status" class="form-select" required>
+                            <option value="ACTIVE" {% if employee.status == 'ACTIVE' or not employee %}selected{% endif %}>Active</option>
+                            <option value="INACTIVE" {% if employee.status == 'INACTIVE' %}selected{% endif %}>Inactive</option>
+                            <option value="ON_LEAVE" {% if employee.status == 'ON_LEAVE' %}selected{% endif %}>On Leave</option>
+                            <option value="RESIGNED" {% if employee.status == 'RESIGNED' %}selected{% endif %}>Resigned</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Joining Date *</label>
+                        <input type="date" name="joining_date" class="form-control"
+                               value="{{ employee.joining_date|date:'Y-m-d'|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Salary</label>
+                        <input type="number" name="salary" class="form-control"
+                               value="{{ employee.salary|default:'0' }}"
+                               min="0" step="0.01">
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">Additional Information</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Address</label>
+                    <textarea name="address" class="form-control" rows="3">{{ employee.address|default:'' }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Notes</label>
+                    <textarea name="notes" class="form-control" rows="3">{{ employee.notes|default:'' }}</textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        {% if employee %}Update Employee{% else %}Save Employee{% endif %}
+                    </button>
+
+                    <a href="{% url 'employee_list' %}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

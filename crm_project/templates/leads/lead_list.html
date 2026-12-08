@@ -1,0 +1,563 @@
+{% extends 'dashboard/index.html' %}
+
+{% block content %}
+
+<style>
+    .leads-container {
+        padding: 25px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .page-header h2 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+        color: #263238;
+    }
+
+    .page-header p {
+        color: #78909c;
+        margin: 5px 0 0;
+    }
+
+    .btn-add {
+        background: #2563eb;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .btn-add:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        border: 1px solid #edf0f4;
+    }
+
+    .stat-card h6 {
+        color: #78909c;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .stat-card h3 {
+        font-size: 27px;
+        font-weight: 700;
+        margin: 0;
+        color: #263238;
+    }
+
+    .filter-card,
+    .table-card {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        border: 1px solid #edf0f4;
+        margin-bottom: 22px;
+    }
+
+    .filter-card h5,
+    .table-card h5 {
+        font-weight: 700;
+        margin-bottom: 18px;
+        color: #263238;
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .filter-form label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 7px;
+        color: #546e7a;
+    }
+
+    .filter-form input,
+    .filter-form select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #dce3ea;
+        border-radius: 7px;
+        outline: none;
+    }
+
+    .filter-form input:focus,
+    .filter-form select:focus {
+        border-color: #2563eb;
+    }
+
+    .btn-filter {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 7px;
+        cursor: pointer;
+    }
+
+    .btn-reset {
+        background: #64748b;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 7px;
+        text-decoration: none;
+        text-align: center;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .leads-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 950px;
+    }
+
+    .leads-table th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        padding: 14px 12px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .leads-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 13px;
+        color: #475569;
+        vertical-align: middle;
+    }
+
+    .leads-table tr:hover {
+        background: #fafcff;
+    }
+
+    .lead-name {
+        font-weight: 700;
+        color: #263238;
+    }
+
+    .badge-status,
+    .badge-priority {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-new {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-contacted {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-qualified {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-proposal {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
+    .status-negotiation {
+        background: #ffedd5;
+        color: #9a3412;
+    }
+
+    .status-converted {
+        background: #bbf7d0;
+        color: #14532d;
+    }
+
+    .status-lost {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .priority-low {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .priority-medium {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .priority-high {
+        background: #ffedd5;
+        color: #9a3412;
+    }
+
+    .priority-urgent {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 6px;
+    }
+
+    .action-buttons a {
+        padding: 6px 9px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 12px;
+    }
+
+    .btn-view {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .btn-edit {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .btn-delete {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 45px 15px;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 42px;
+        margin-bottom: 12px;
+    }
+
+    @media(max-width: 900px) {
+        .filter-form {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media(max-width: 576px) {
+        .leads-container {
+            padding: 12px;
+        }
+
+        .filter-form {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+
+<div class="leads-container">
+
+    <!-- PAGE HEADER -->
+
+    <div class="page-header">
+
+        <div>
+            <h2>Lead Management</h2>
+            <p>Manage, track and convert your business leads.</p>
+        </div>
+
+        <a href="{% url 'lead_create' %}" class="btn-add">
+            <i class="bi bi-plus-circle"></i>
+            Add New Lead
+        </a>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h6>Total Leads</h6>
+            <h3>{{ total_leads|default:0 }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <h6>New Leads</h6>
+            <h3>{{ new_leads|default:0 }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <h6>Qualified Leads</h6>
+            <h3>{{ qualified_leads|default:0 }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <h6>Converted Leads</h6>
+            <h3>{{ converted_leads|default:0 }}</h3>
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+
+    <div class="filter-card">
+
+        <h5>
+            <i class="bi bi-funnel"></i>
+            Search & Filter Leads
+        </h5>
+
+        <form method="GET" class="filter-form">
+
+            <div>
+                <label>Search Leads</label>
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search company, contact or email..."
+                    value="{{ search_query }}"
+                >
+            </div>
+
+            <div>
+                <label>Status</label>
+
+                <select name="status">
+
+                    <option value="">All Status</option>
+
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}"
+                            {% if status_filter == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div>
+                <label>Priority</label>
+
+                <select name="priority">
+
+                    <option value="">All Priorities</option>
+
+                    {% for value, label in priority_choices %}
+                        <option value="{{ value }}"
+                            {% if priority_filter == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button type="submit" class="btn-filter">
+                <i class="bi bi-search"></i> Search
+            </button>
+
+            <a href="{% url 'lead_list' %}" class="btn-reset">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+
+    <!-- LEADS TABLE -->
+
+    <div class="table-card">
+
+        <h5>
+            <i class="bi bi-people"></i>
+            All Leads
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="leads-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Lead ID</th>
+                        <th>Company</th>
+                        <th>Contact Person</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Source</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Estimated Value</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for lead in leads %}
+
+                    <tr>
+
+                        <td>
+                            #{{ lead.id }}
+                        </td>
+
+                        <td>
+                            <span class="lead-name">
+                                {{ lead.company_name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ lead.contact_person|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ lead.email|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ lead.phone|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ lead.get_source_display|default:"-" }}
+                        </td>
+
+                        <td>
+
+                            <span class="badge-status status-{{ lead.status|lower }}">
+                                {{ lead.get_status_display }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="badge-priority priority-{{ lead.priority|lower }}">
+                                {{ lead.get_priority_display }}
+                            </span>
+
+                        </td>
+
+                        <td>
+                            ₹{{ lead.estimated_value|default:"0" }}
+                        </td>
+
+                        <td>
+
+                            <div class="action-buttons">
+
+                                <a href="{% url 'lead_detail' lead.pk %}"
+                                   class="btn-view"
+                                   title="View Lead">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <a href="{% url 'lead_update' lead.pk %}"
+                                   class="btn-edit"
+                                   title="Edit Lead">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <a href="{% url 'lead_delete' lead.pk %}"
+                                   class="btn-delete"
+                                   title="Delete Lead">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="10">
+
+                            <div class="empty-state">
+
+                                <i class="bi bi-inbox"></i>
+
+                                <h5>No Leads Found</h5>
+
+                                <p>
+                                    There are no leads available.
+                                    Add your first lead to get started.
+                                </p>
+
+                                <a href="{% url 'lead_create' %}"
+                                   class="btn-add">
+                                    Add New Lead
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,641 @@
+{% extends 'dashboard/index.html' %}
+
+{% block content %}
+
+<style>
+    .sales-form-container {
+        padding: 25px;
+    }
+
+    .sales-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .sales-header h2 {
+        font-size: 26px;
+        font-weight: 700;
+        color: #263238;
+        margin-bottom: 5px;
+    }
+
+    .sales-header p {
+        color: #78909c;
+        margin: 0;
+    }
+
+    .sales-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #edf0f4;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+
+    .sales-card-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid #edf0f4;
+        background: #fafcff;
+    }
+
+    .sales-card-header h5 {
+        font-weight: 700;
+        margin: 0;
+        color: #263238;
+    }
+
+    .sales-card-body {
+        padding: 25px;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #475569;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 43px;
+        border-radius: 8px;
+        border: 1px solid #dce3ea;
+        font-size: 14px;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+    }
+
+    .required {
+        color: #dc2626;
+    }
+
+    .total-box {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+
+    .total-box span {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .total-box h3 {
+        color: #1d4ed8;
+        font-weight: 800;
+        font-size: 28px;
+        margin: 8px 0 0;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #edf0f4;
+    }
+
+    .form-actions .btn {
+        padding: 10px 22px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    @media(max-width: 576px) {
+        .sales-form-container {
+            padding: 12px;
+        }
+
+        .sales-card-body {
+            padding: 16px;
+        }
+
+        .sales-header {
+            align-items: flex-start;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+
+<div class="sales-form-container">
+
+    <!-- HEADER -->
+
+    <div class="sales-header">
+
+        <div>
+            <h2>
+                {% if sale %}Edit Sale{% else %}Add New Sale{% endif %}
+            </h2>
+
+            <p>Manage your sales transactions and payment details.</p>
+        </div>
+
+        <a href="{% url 'sale_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Sales
+        </a>
+
+    </div>
+
+
+    <!-- FORM CARD -->
+
+    <div class="sales-card">
+
+        <div class="sales-card-header">
+
+            <h5>
+                <i class="bi bi-receipt text-primary"></i>
+                Sales Transaction Details
+            </h5>
+
+        </div>
+
+
+        <div class="sales-card-body">
+
+            <form method="POST" id="saleForm">
+
+                {% csrf_token %}
+
+
+                <!-- BASIC INFORMATION -->
+
+                <h6 class="section-title">
+                    <i class="bi bi-info-circle text-primary"></i>
+                    Basic Information
+                </h6>
+
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Sale ID <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="sale_id"
+                            class="form-control"
+                            value="{{ sale.sale_id|default:'' }}"
+                            placeholder="Example: SALE-001"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Product Name <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="product_name"
+                            class="form-control"
+                            value="{{ sale.product_name|default:'' }}"
+                            placeholder="Enter product name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Customer</label>
+
+                        <select name="customer" class="form-select">
+
+                            <option value="">Select Customer</option>
+
+                            {% for customer in customers %}
+
+                                <option
+                                    value="{{ customer.id }}"
+                                    {% if sale.customer_id == customer.id %}selected{% endif %}
+                                >
+                                    {{ customer.company_name }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Related Lead</label>
+
+                        <select name="lead" class="form-select">
+
+                            <option value="">Select Lead</option>
+
+                            {% for lead in leads %}
+
+                                <option
+                                    value="{{ lead.id }}"
+                                    {% if sale.lead_id == lead.id %}selected{% endif %}
+                                >
+                                    {{ lead.company_name }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Assigned To</label>
+
+                        <select name="assigned_to" class="form-select">
+
+                            <option value="">Select Employee</option>
+
+                            {% for user in users %}
+
+                                <option
+                                    value="{{ user.id }}"
+                                    {% if sale.assigned_to_id == user.id %}selected{% endif %}
+                                >
+                                    {{ user.get_full_name|default:user.username }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PRICE INFORMATION -->
+
+                <h6 class="section-title mt-4">
+
+                    <i class="bi bi-currency-rupee text-primary"></i>
+                    Pricing Information
+
+                </h6>
+
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Quantity <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            id="quantity"
+                            class="form-control"
+                            min="1"
+                            value="{{ sale.quantity|default:'1' }}"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Unit Price (₹) <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="number"
+                            name="unit_price"
+                            id="unit_price"
+                            class="form-control"
+                            min="0"
+                            step="0.01"
+                            value="{{ sale.unit_price|default:'' }}"
+                            placeholder="Enter unit price"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <div class="total-box">
+
+                            <span>Calculated Total Amount</span>
+
+                            <h3 id="total_amount">
+                                ₹0.00
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DATE INFORMATION -->
+
+                <h6 class="section-title mt-4">
+
+                    <i class="bi bi-calendar3 text-primary"></i>
+                    Date Information
+
+                </h6>
+
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Sale Date <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="date"
+                            name="sale_date"
+                            class="form-control"
+                            value="{{ sale.sale_date|date:'Y-m-d'|default:'' }}"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Expected Delivery Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="expected_delivery_date"
+                            id="expected_delivery_date"
+                            class="form-control"
+                            value="{{ sale.expected_delivery_date|date:'Y-m-d'|default:'' }}"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- STATUS INFORMATION -->
+
+                <h6 class="section-title mt-4">
+
+                    <i class="bi bi-clipboard-check text-primary"></i>
+                    Status Information
+
+                </h6>
+
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Sale Status <span class="required">*</span>
+                        </label>
+
+                        <select name="status" class="form-select" required>
+
+                            {% for value, label in status_choices %}
+
+                                <option
+                                    value="{{ value }}"
+                                    {% if sale.status == value or not sale and value == 'PENDING' %}selected{% endif %}
+                                >
+                                    {{ label }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Payment Status <span class="required">*</span>
+                        </label>
+
+                        <select name="payment_status" class="form-select" required>
+
+                            {% for value, label in payment_choices %}
+
+                                <option
+                                    value="{{ value }}"
+                                    {% if sale.payment_status == value or not sale and value == 'UNPAID' %}selected{% endif %}
+                                >
+                                    {{ label }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ADDITIONAL INFORMATION -->
+
+                <h6 class="section-title mt-4">
+
+                    <i class="bi bi-card-text text-primary"></i>
+                    Additional Information
+
+                </h6>
+
+
+                <div class="row g-3">
+
+                    <div class="col-md-12">
+
+                        <label class="form-label">Description</label>
+
+                        <textarea
+                            name="description"
+                            class="form-control"
+                            rows="3"
+                            placeholder="Enter sale description"
+                        >{{ sale.description|default:'' }}</textarea>
+
+                    </div>
+
+
+                    <div class="col-md-12">
+
+                        <label class="form-label">Additional Notes</label>
+
+                        <textarea
+                            name="notes"
+                            class="form-control"
+                            rows="3"
+                            placeholder="Enter additional notes"
+                        >{{ sale.notes|default:'' }}</textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+
+                <div class="form-actions">
+
+                    <a
+                        href="{% url 'sale_list' %}"
+                        class="btn btn-light border"
+                    >
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        {% if sale %}
+                            Update Sale
+                        {% else %}
+                            Save Sale
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- AUTOMATIC TOTAL CALCULATION -->
+
+<script>
+
+    function calculateTotal() {
+
+        const quantity = parseFloat(
+            document.getElementById('quantity').value
+        ) || 0;
+
+        const unitPrice = parseFloat(
+            document.getElementById('unit_price').value
+        ) || 0;
+
+        const total = quantity * unitPrice;
+
+        document.getElementById('total_amount').textContent =
+            '₹' + total.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+    }
+
+
+    document.getElementById('quantity').addEventListener(
+        'input',
+        calculateTotal
+    );
+
+    document.getElementById('unit_price').addEventListener(
+        'input',
+        calculateTotal
+    );
+
+    calculateTotal();
+
+
+    // Delivery date validation
+
+    document.getElementById('saleForm').addEventListener(
+        'submit',
+        function(event) {
+
+            const saleDate = document.querySelector(
+                '[name="sale_date"]'
+            ).value;
+
+            const deliveryDate = document.getElementById(
+                'expected_delivery_date'
+            ).value;
+
+            if (
+                saleDate &&
+                deliveryDate &&
+                deliveryDate < saleDate
+            ) {
+
+                event.preventDefault();
+
+                alert(
+                    'Expected delivery date cannot be before sale date.'
+                );
+
+            }
+
+        }
+    );
+
+</script>
+
+{% endblock %}

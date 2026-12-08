@@ -1,0 +1,118 @@
+{% extends 'dashboard/index.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Follow-up Details</h2>
+            <p class="text-muted">View complete follow-up information.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'followup_update' followup.pk %}"
+               class="btn btn-primary">
+                Edit Follow-up
+            </a>
+
+            <a href="{% url 'followup_list' %}"
+               class="btn btn-outline-secondary">
+                Back
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold mb-4">{{ followup.title }}</h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <small class="text-muted">Follow-up Type</small>
+                    <h6>{{ followup.get_followup_type_display }}</h6>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Follow-up Date</small>
+                    <h6>{{ followup.followup_date|date:"d M Y, h:i A" }}</h6>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Customer</small>
+                    <h6>{{ followup.customer|default:"Not Assigned" }}</h6>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Related Lead</small>
+                    <h6>{{ followup.lead|default:"Not Assigned" }}</h6>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Assigned To</small>
+                    <h6>
+                        {% if followup.assigned_to %}
+                            {{ followup.assigned_to.get_full_name|default:followup.assigned_to.username }}
+                        {% else %}
+                            Not Assigned
+                        {% endif %}
+                    </h6>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Priority</small>
+                    <h6>{{ followup.get_priority_display }}</h6>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Status</small>
+                    <h6>{{ followup.get_status_display }}</h6>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Reminder</small>
+                    <h6>
+                        {% if followup.reminder %}
+                            Enabled
+                        {% else %}
+                            Disabled
+                        {% endif %}
+                    </h6>
+                </div>
+
+                <div class="col-12">
+                    <small class="text-muted">Description</small>
+                    <p>{{ followup.description|default:"No description provided."|linebreaksbr }}</p>
+                </div>
+
+                <div class="col-12">
+                    <small class="text-muted">Outcome</small>
+                    <p>{{ followup.outcome|default:"No outcome recorded."|linebreaksbr }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Created By</small>
+                    <h6>
+                        {% if followup.created_by %}
+                            {{ followup.created_by.get_full_name|default:followup.created_by.username }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </h6>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Created At</small>
+                    <h6>{{ followup.created_at|date:"d M Y, h:i A" }}</h6>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

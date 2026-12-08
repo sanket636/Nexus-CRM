@@ -1,0 +1,156 @@
+{% extends 'dashboard/index.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Lead Details</h2>
+            <p class="text-muted mb-0">View complete lead information.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'lead_update' lead.pk %}"
+               class="btn btn-warning">
+                Edit Lead
+            </a>
+
+            <a href="{% url 'lead_list' %}"
+               class="btn btn-secondary">
+                Back to Leads
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">{{ lead.company_name }}</h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <h6 class="text-primary fw-bold mb-3">Contact Information</h6>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <strong>Contact Person</strong>
+                    <p>{{ lead.contact_person }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Email</strong>
+                    <p>{{ lead.email }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Phone</strong>
+                    <p>{{ lead.phone }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Alternate Phone</strong>
+                    <p>{{ lead.alternate_phone|default:"Not provided" }}</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Website</strong>
+                    <p>
+                        {% if lead.website %}
+                            <a href="{{ lead.website }}" target="_blank">
+                                {{ lead.website }}
+                            </a>
+                        {% else %}
+                            Not provided
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Industry</strong>
+                    <p>{{ lead.industry|default:"Not provided" }}</p>
+                </div>
+            </div>
+
+            <hr>
+
+            <h6 class="text-primary fw-bold mb-3">Lead Information</h6>
+
+            <div class="row mb-4">
+
+                <div class="col-md-4 mb-3">
+                    <strong>Source</strong>
+                    <p>{{ lead.get_source_display }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <strong>Status</strong>
+                    <p>
+                        <span class="badge bg-info text-dark">
+                            {{ lead.get_status_display }}
+                        </span>
+                    </p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <strong>Priority</strong>
+                    <p>
+                        {% if lead.priority == 'HIGH' %}
+                            <span class="badge bg-danger">High</span>
+                        {% elif lead.priority == 'MEDIUM' %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                        {% else %}
+                            <span class="badge bg-success">Low</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <strong>Estimated Value</strong>
+                    <p>₹{{ lead.estimated_value }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <strong>Assigned To</strong>
+                    <p>{{ lead.assigned_to|default:"Not assigned" }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <strong>Expected Close Date</strong>
+                    <p>{{ lead.expected_close_date|default:"Not specified" }}</p>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h6 class="text-primary fw-bold mb-3">Additional Information</h6>
+
+            <div class="mb-3">
+                <strong>Description</strong>
+                <p>{{ lead.description|default:"No description available." }}</p>
+            </div>
+
+            <div class="mb-3">
+                <strong>Notes</strong>
+                <p>{{ lead.notes|default:"No notes available." }}</p>
+            </div>
+
+            <hr>
+
+            <div class="row text-muted">
+                <div class="col-md-6">
+                    <small>Created: {{ lead.created_at|date:"d M Y, h:i A" }}</small>
+                </div>
+
+                <div class="col-md-6">
+                    <small>Last Updated: {{ lead.updated_at|date:"d M Y, h:i A" }}</small>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
